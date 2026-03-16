@@ -1,0 +1,109 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  # --- 10 Device Simulators ---
+  # Each container listens on port 1502 internally (isolated network namespaces).
+  # The gateway connects by container hostname (sensor-1, sensor-2, ...).
+
+  sensor-1:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-2:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-3:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-4:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-5:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-6:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-7:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-8:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-9:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  sensor-10:
+    build: ./devices
+    command: ["--port", "1502", "--id", "1"]
+    depends_on:
+      - mqtt
+
+  # --- Modbus Master Gateway ---
+  gateway:
+    build: ./master
+    depends_on:
+      - mqtt
+      - sensor-1
+      - sensor-2
+      - sensor-3
+      - sensor-4
+      - sensor-5
+      - sensor-6
+      - sensor-7
+      - sensor-8
+      - sensor-9
+      - sensor-10
+    environment:
+      - DOTNET_ENVIRONMENT=Docker
+
+  # --- Dashboard Backend (MQTT -> WebSocket bridge) ---
+  dashboard-backend:
+    build: ./dashboard/backend
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+    environment:
+      - MQTT_BROKER=mqtt://mqtt:1883
+    depends_on:
+      - mqtt
+
+  # --- Dashboard Frontend (React + Nginx) ---
+  dashboard-frontend:
+    build: ./dashboard/frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - dashboard-backend

@@ -1,0 +1,33 @@
+# .NET
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+.vs/
+.build/
+
+# Node
+node_modules/
+dashboard/frontend/build/
+npm-debug.log*
+
+# Docker
+mosquitto-data/
+mosquitto-log/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+nohup.out
