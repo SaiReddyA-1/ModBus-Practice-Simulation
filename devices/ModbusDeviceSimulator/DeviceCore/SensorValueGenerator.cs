@@ -22,7 +22,13 @@ namespace ModbusDeviceSimulator.DeviceCore;
 /// </summary>
 public class SensorValueGenerator
 {
-    private readonly Random _random = new();
+    private readonly Random _random;
+
+    /// <summary>Creates a generator with a time-based seed (normal runtime use).</summary>
+    public SensorValueGenerator() : this(new Random()) { }
+
+    /// <summary>Creates a generator with a supplied Random so tests can be deterministic.</summary>
+    public SensorValueGenerator(Random random) => _random = random;
 
     // Current floating-point values (before scaling to ushort).
     // We track these as doubles so the random walk is smooth.

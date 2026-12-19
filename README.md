@@ -391,3 +391,19 @@ modbus-lab/
 | Dashboard Backend | Node.js, mqtt.js, ws |
 | Dashboard Frontend | React 18, Recharts |
 | Containerization | Docker, Docker Compose |
+
+---
+
+## Tests
+
+The simulator and the gateway are separate programs that agree on the register layout only by convention, so the tests pin that contract.
+
+```
+dotnet test tests/ModbusLab.Tests/ModbusLab.Tests.csproj
+```
+
+- Register contract: whatever the simulator writes, the gateway decodes back to the same temperature, current and power (x10 scaling round trip).
+- Sensor generator: seeded and deterministic in tests; values stay inside their bounds over 20k ticks, step changes stay small, power matches voltage times current within truncation error.
+- Device state: snapshots are copies, wrong-sized writes are rejected, and a concurrent writer/reader check shows a block write is never seen half applied.
+
+CI (`.github/workflows/ci.yml`) builds and runs these tests and syntax-checks the dashboard backend on every push.
